@@ -1,0 +1,7 @@
+streamlit
+openai
+pypdf
+rank-bm25
+sentence-transformers
+numpy
+pandas
