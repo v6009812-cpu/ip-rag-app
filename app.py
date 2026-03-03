@@ -39,7 +39,7 @@ with st.sidebar:
     
     st.subheader("2️⃣ Authentication")
     
- import os
+
 import streamlit as st
 
 def get_secret(key: str, default=None):
