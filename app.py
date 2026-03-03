@@ -39,9 +39,21 @@ with st.sidebar:
     
     st.subheader("2️⃣ Authentication")
     
-    #  Backend credentials
-    PASSCODE = "123456"
-    BACKEND_API_KEY = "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"
+ import os
+import streamlit as st
+
+def get_secret(key: str, default=None):
+    try:
+        if key in st.secrets:
+            return str(st.secrets[key])
+    except Exception:
+        pass
+    return os.getenv(key, default)
+
+# Backend credentials (DO NOT hardcode real secrets in code)
+PASSCODE = get_secret("IP_APP_PASSCODE", "123456")
+BACKEND_API_KEY = get_secret("OPENAI_API_KEY", None)
+
     
     if op_mode == "Use Backend Key (Passcode)":
         pw = st.text_input("Enter Passcode", type="password", placeholder="123456")
