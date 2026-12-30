@@ -1,0 +1,46 @@
+2026-12-30T15:30:26.784410+00:00 Darwin Python 3.12.16
+numpy 2.3.5
+pypdf 6.21.4
+reportlab 4.4.10
+test_E01 (test_review.Review.test_E01)
+Valid fenced JSON → preserve evidence and send the matching source reference in the prompt. ... ok
+test_E02 (test_review.Review.test_E02)
+Explicit absence with stray evidence → canonical absence message and no citations. ... ok
+test_E03 (test_review.Review.test_E03)
+Malformed JSON → current fallback is low confidence, absence message and no evidence. ... ok
+test_E04 (test_review.Review.test_E04)
+Client missing → configuration error, no evidence and no API call. ... ok
+test_E05 (test_review.Review.test_E05)
+Simulated timeout → explicit API error with low confidence and no evidence. ... ok
+test_G01 (test_review.Review.test_G01)
+All five prerequisites present → allow analysis. ... ok
+test_G02 (test_review.Review.test_G02)
+No uploaded file → block analysis. ... ok
+test_G03 (test_review.Review.test_G03)
+Empty sentence list → block analysis. ... ok
+test_G04 (test_review.Review.test_G04)
+No field selected → block analysis. ... ok
+test_G05 (test_review.Review.test_G05)
+API status pending → block analysis. ... ok
+test_G06 (test_review.Review.test_G06)
+Retrieval index absent → block analysis. ... ok
+test_P01 (test_review.Review.test_P01)
+Generate a three-page PDF with blank page 2 → retain original pages 1 and 3, text, IDs and sections. ... ok
+test_P02 (test_review.Review.test_P02)
+Sentences of 29, 30 and 31 characters → retain only the 31-character sentence. ... ok
+test_R01 (test_review.Review.test_R01)
+Second sentence ranks first, top_k=1 → K1 maps to S2, page 3 and exact source text. ... ok
+test_R02 (test_review.Review.test_R02)
+Opposing lexical and vector scores → both hybrid scores approximately 0.50. ... ok
+test_R03 (test_review.Review.test_R03)
+Both score ranges zero and top_k=20 → two finite zero scores without padding. ... ok
+test_V01 (test_review.Review.test_V01)
+Invented evidence with valid IDs → reject the unsupported citation. ... ok
+test_V02 (test_review.Review.test_V02)
+JSON array in place of object → return a controlled low-confidence result without evidence. ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.016s
+
+OK
+Executed 18, passed 18, failed 0, errors 0, skipped 0

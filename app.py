@@ -428,11 +428,43 @@ def extract_element(element_name, element_instruction, sentences_list, bm25_, se
             "confidence": "Low"
         }
 
-    ans = (data.get("element_answer") or "").strip()
-    if "not explicitly stated" in ans.lower():
-        data["element_answer"] = "Not explicitly stated in the document."
-        data["evidence_subset"] = []
+    def reject(reason):
+        return {
+            "element_name": element_name,
+            "element_answer": "Review required: " + reason,
+            "confidence": "Low",
+            "evidence_subset": [],
+        }
 
+    if not isinstance(data, dict):
+        return reject("expected a JSON object.")
+    answer = data.get("element_answer")
+    if not isinstance(answer, str) or not answer.strip():
+        return reject("missing or invalid answer.")
+    if "not explicitly stated" in answer.lower():
+        return {
+            "element_name": element_name,
+            "element_answer": "Not explicitly stated in the document.",
+            "confidence": "Low",
+            "evidence_subset": [],
+        }
+
+    if (data.get("element_name") != element_name
+            or data.get("confidence") not in ("High", "Medium", "Low")):
+        return reject("invalid field name or confidence.")
+    evidence = data.get("evidence_subset")
+    if not isinstance(evidence, list) or not 1 <= len(evidence) <= 5:
+        return reject("expected one to five supporting citations.")
+
+    # Never display a partially verified answer. IDs are local to this ranking.
+    sources = {hit["kid"]: hit for hit in hits}
+    for item in evidence:
+        if not isinstance(item, dict) or not isinstance(item.get("kid"), str):
+            return reject("invalid citation format.")
+        source = sources.get(item["kid"])
+        if (source is None or item.get("sid") != source["sid"]
+                or item.get("sentence") != source["text"]):
+            return reject("citation does not match the source.")
     return data
 
 # ===== STEP 3: RUN EXTRACTION =====
@@ -497,7 +529,8 @@ else:
             result["element_label"] = element_label
             results_dict[element_key] = result
 
-            with st.expander(f"✅ {element_label}", expanded=False):
+            icon = "✅" if result.get("evidence_subset") else "ℹ️"
+            with st.expander(f"{icon} {element_label}", expanded=False):
                 tab1, tab2, tab3 = st.tabs(["Answer", "Evidence", "Candidates"])
 
                 with tab1:
@@ -572,7 +605,7 @@ else:
                 "label": result.get("element_label"),
                 "answer": result.get("element_answer"),
                 "confidence": result.get("confidence"),
-                "explicitly_stated": "not explicitly stated" not in result.get("element_answer", "").lower(),
+                "explicitly_stated": bool(result.get("evidence_subset")),
                 "evidence_count": len(result.get("evidence_subset", [])),
                 "evidence_sentences": result.get("evidence_subset", []),
                 "task_runtime_seconds": result.get("task_runtime_seconds")

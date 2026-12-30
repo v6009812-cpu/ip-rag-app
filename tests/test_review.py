@@ -179,3 +179,67 @@ class Review(unittest.TestCase):
         """JSON array in place of object → return a controlled low-confidence result without evidence."""
         out = self.extract("[]")
         self.assertEqual((out["confidence"], out["evidence_subset"]), ("Low", []))
+
+    def citation(self, **changes):
+        return dict(kid="K1", sid="S2", sentence=LAST) | changes
+
+    def response(self, **changes):
+        payload = dict(element_name="User", element_answer="Study team", confidence="High",
+                       evidence_subset=[self.citation()])
+        return self.extract(json.dumps(payload | changes))
+
+    def check_rejection(self, result):
+        self.assertEqual(result["element_name"], "User")
+        self.assertEqual(result["confidence"], "Low")
+        self.assertEqual(result["evidence_subset"], [])
+        self.assertTrue(result["element_answer"].startswith("Review required:"))
+        self.assertNotIn("Study team", result["element_answer"])
+
+    def test_V03(self):
+        """Unknown candidate ID → suppress the answer even when the text is genuine."""
+        self.check_rejection(self.response(evidence_subset=[self.citation(kid="K99")]))
+
+    def test_V04(self):
+        """Correct candidate but wrong sentence ID → reject the citation."""
+        self.check_rejection(self.response(evidence_subset=[self.citation(sid="S1")]))
+
+    def test_V05(self):
+        """Mixed genuine and altered evidence → withhold the entire answer."""
+        self.check_rejection(self.response(evidence_subset=[
+            self.citation(), self.citation(kid="K2", sid="S1", sentence=FIRST + " ")]))
+
+    def test_V06(self):
+        """Two exact source matches → preserve both in order."""
+        items = [self.citation(), self.citation(kid="K2", sid="S1", sentence=FIRST)]
+        self.assertEqual(self.response(evidence_subset=items)["evidence_subset"], items)
+
+    def test_V07(self):
+        """Array, null, number, string and boolean roots → controlled review messages."""
+        for root in ([], None, 42, "answer", True):
+            with self.subTest(root=root):
+                self.check_rejection(self.extract(json.dumps(root)))
+
+    def test_V08(self):
+        """Blank or non-string answers → controlled review messages."""
+        for answer in (" ", None, 1, [], {}):
+            with self.subTest(answer=answer):
+                self.check_rejection(self.response(element_answer=answer))
+
+    def test_V09(self):
+        """Invalid evidence containers, entries or ID types → controlled review messages."""
+        for evidence in (None, {}, [None], [{}], [self.citation(kid=[])], [self.citation(sentence=1)]):
+            with self.subTest(evidence=evidence):
+                self.check_rejection(self.response(evidence_subset=evidence))
+
+    def test_V10(self):
+        """Affirmative answer without citations → withhold unsupported claim."""
+        self.check_rejection(self.response(evidence_subset=[]))
+
+    def test_V11(self):
+        """Six citations exceed the prompt limit → reject the response."""
+        self.check_rejection(self.response(evidence_subset=[self.citation()] * 6))
+
+    def test_V12(self):
+        """Wrong field name or invalid confidence → reject mismatched metadata."""
+        self.check_rejection(self.response(element_name="Device"))
+        self.check_rejection(self.response(confidence="Certain"))

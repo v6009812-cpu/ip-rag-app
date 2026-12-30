@@ -10,9 +10,9 @@ I built a web app that helps reviewers find and check claims about medical devic
 
 ## Software verification
 
-I checked how the app handles missing inputs, page references, ranking and unexpected model responses. The [baseline report](TEST_REPORT.md) records 16 passing checks and two open issues across 18 offline cases, including an unsupported quotation that retained valid source IDs.
+The original 18 checks exposed two problems: altered source text could pass through and a JSON array could interrupt extraction. After the fixes, all 18 original checks passed. The expanded offline suite passed 28 of 28 checks using synthetic inputs and simulated model responses. Exact text matching cannot establish whether a citation supports the conclusion.
 
-[Case matrix](TEST_CASES.md) · [Automated tests](tests/test_review.py) · [Execution log](test-run.txt)
+[Before and after](TEST_REPORT.md) · [Test matrix](TEST_CASES.md) · [Automated tests](tests/test_review.py) · [Latest run](regression-expanded.txt)
 
 ## A review in practice
 
