@@ -8,6 +8,12 @@ I built a web app that helps reviewers find and check claims about medical devic
 
 [Walk through a review](#a-review-in-practice) · [Explore the product decisions](#product-decisions) · [Read the code](app.py) · [See the evaluation plan](#what-i-would-test-next)
 
+## Software verification
+
+I checked how the app handles missing inputs, page references, ranking and unexpected model responses. The [baseline report](TEST_REPORT.md) records 16 passing checks and two open issues across 18 offline cases, including an unsupported quotation that retained valid source IDs.
+
+[Case matrix](TEST_CASES.md) · [Automated tests](tests/test_review.py) · [Execution log](test-run.txt)
+
 ## A review in practice
 
 **Who operated the device in the study? Who is supposed to use it in practice?**

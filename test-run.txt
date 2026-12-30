@@ -1,0 +1,78 @@
+2026-12-30T15:16:15.286924+00:00 Darwin Python 3.12.16
+numpy 2.3.5
+pypdf 6.21.4
+reportlab 4.4.10
+test_E01 (test_review.Review.test_E01)
+Valid fenced JSON → preserve evidence and send the matching source reference in the prompt. ... ok
+test_E02 (test_review.Review.test_E02)
+Explicit absence with stray evidence → canonical absence message and no citations. ... ok
+test_E03 (test_review.Review.test_E03)
+Malformed JSON → current fallback is low confidence, absence message and no evidence. ... ok
+test_E04 (test_review.Review.test_E04)
+Client missing → configuration error, no evidence and no API call. ... ok
+test_E05 (test_review.Review.test_E05)
+Simulated timeout → explicit API error with low confidence and no evidence. ... ok
+test_G01 (test_review.Review.test_G01)
+All five prerequisites present → allow analysis. ... ok
+test_G02 (test_review.Review.test_G02)
+No uploaded file → block analysis. ... ok
+test_G03 (test_review.Review.test_G03)
+Empty sentence list → block analysis. ... ok
+test_G04 (test_review.Review.test_G04)
+No field selected → block analysis. ... ok
+test_G05 (test_review.Review.test_G05)
+API status pending → block analysis. ... ok
+test_G06 (test_review.Review.test_G06)
+Retrieval index absent → block analysis. ... ok
+test_P01 (test_review.Review.test_P01)
+Generate a three-page PDF with blank page 2 → retain original pages 1 and 3, text, IDs and sections. ... ok
+test_P02 (test_review.Review.test_P02)
+Sentences of 29, 30 and 31 characters → retain only the 31-character sentence. ... ok
+test_R01 (test_review.Review.test_R01)
+Second sentence ranks first, top_k=1 → K1 maps to S2, page 3 and exact source text. ... ok
+test_R02 (test_review.Review.test_R02)
+Opposing lexical and vector scores → both hybrid scores approximately 0.50. ... ok
+test_R03 (test_review.Review.test_R03)
+Both score ranges zero and top_k=20 → two finite zero scores without padding. ... ok
+test_V01 (test_review.Review.test_V01)
+Invented evidence with valid IDs → reject the unsupported citation. ... FAIL
+test_V02 (test_review.Review.test_V02)
+JSON array in place of object → return a controlled low-confidence result without evidence. ... ERROR
+
+======================================================================
+ERROR: test_V02 (test_review.Review.test_V02)
+JSON array in place of object → return a controlled low-confidence result without evidence.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_review.py", line 180, in test_V02
+    out = self.extract("[]")
+          ^^^^^^^^^^^^^^^^^^
+  File "tests/test_review.py", line 72, in extract
+    return self.app["extract_element"]("User", "Find user", self.rows,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "app.py", line 431, in extract_element
+    ans = (data.get("element_answer") or "").strip()
+           ^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+======================================================================
+FAIL: test_V01 (test_review.Review.test_V01)
+Invented evidence with valid IDs → reject the unsupported citation.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_review.py", line 176, in test_V01
+    self.assertEqual(self.extract(raw)["evidence_subset"], [])
+AssertionError: Lists differ: [{'kid': 'K1', 'sid': 'S2', 'sentence': 'Invented text.'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'kid': 'K1', 'sid': 'S2', 'sentence': 'Invented text.'}
+
+- [{'kid': 'K1', 'sentence': 'Invented text.', 'sid': 'S2'}]
++ []
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.015s
+
+FAILED (failures=1, errors=1)
+Executed 18, passed 16, failed 1, errors 1, skipped 0
